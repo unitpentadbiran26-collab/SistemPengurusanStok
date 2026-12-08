@@ -42,7 +42,8 @@
   .card{background:#fff;border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 2px rgba(28,25,23,.06)}
   .card.habis{opacity:.7}
   .thumb{height:104px;border-radius:12px;background:var(--teal-soft);display:flex;align-items:center;justify-content:center;color:var(--teal);overflow:hidden}
-  .thumb img{width:100%;height:100%;object-fit:cover}
+  .thumb{position:relative}
+  .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .badge{align-self:flex-start;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
   .b-ADA{background:var(--hijau-bg);color:var(--hijau)} .b-RENDAH{background:var(--kuning-bg);color:var(--kuning)} .b-HABIS{background:var(--habis-bg);color:var(--habis)}
   .nama{font-size:14px;font-weight:700;line-height:1.3}
@@ -72,6 +73,7 @@
   .dua{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .wajib{color:var(--oren)}
   .muted{font-size:12px;color:var(--kelabu)}
+  .tip{font-size:11px;font-weight:600;color:var(--teal);background:var(--teal-soft);padding:4px 9px;border-radius:999px}
   .kosong{text-align:center;padding:40px 24px;color:var(--kelabu);display:flex;flex-direction:column;align-items:center;gap:12px}
   /* Status */
   .st-pill{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap}
@@ -153,13 +155,19 @@
       <button class="back" onclick="pergi('kedai')" aria-label="Kembali ke kedai"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
       <h1>Permohonan Saya</h1>
     </div>
-    <div style="padding:0 20px 16px">
-      <label class="f">Semak dengan no. permohonan atau no. telefon
-        <span style="display:flex;gap:8px">
-          <input type="search" id="carianStatus" placeholder="STK-2026-0001 / 01X-XXXXXXX" onkeydown="if(event.key==='Enter')semak()">
-          <button class="btn btn-teal" onclick="semak()">Semak</button>
-        </span>
-      </label>
+    <div style="padding:0 20px 16px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;gap:8px">
+        <label class="search" style="flex:1;min-width:0;border:1px solid var(--garis2)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span class="sr">Cari permohonan</span>
+          <input type="search" id="carianStatus" placeholder="Cari nama, unit, no. telefon…" onkeydown="if(event.key==='Enter')semak()">
+        </label>
+        <button class="btn btn-teal" style="height:46px" onclick="semak()">Cari</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <span class="muted">Boleh cari guna:</span>
+        <span class="tip">No. permohonan</span><span class="tip">Nama</span><span class="tip">Bahagian</span><span class="tip">Unit</span><span class="tip">No. telefon</span>
+      </div>
     </div>
     <div id="hasilStatus"></div>
   </section>
@@ -174,6 +182,7 @@
 <div class="lapis" id="lapis" onclick="if(event.target===this)tutupModal()"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="ilustrasi.js"></script>
 <script>
 /* =========================================================
    KONFIGURASI
@@ -212,7 +221,12 @@ async function api(action, data) {
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = (id) => document.getElementById(id);
 const IKON_ITEM = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>';
-function gambar(it) { return it.gambar ? '<img src="' + esc(it.gambar) + '" alt="" loading="lazy" onerror="this.replaceWith(document.createRange().createContextualFragment(IKON_ITEM))">' : IKON_ITEM; }
+/* Ilustrasi ikut nama item; gambar sebenar (jika ada) ditindih di atas – jika gagal dimuat, ilustrasi kekal */
+function thumb(it) {
+  const il = window.ilustrasiItem ? ilustrasiItem(it.nama, it.kategori) : { bg: '#E0F2F1', svg: IKON_ITEM };
+  return '<div class="thumb" style="background:' + il.bg + '">' + il.svg +
+    (it.gambar ? '<img src="' + esc(it.gambar) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</div>';
+}
 function tarikh(d) {
   if (!d) return '';
   const t = new Date(d); if (isNaN(t)) return '';
@@ -269,7 +283,7 @@ function paparKedai() {
     else if (q > 0) aksi = '<div class="stepper"><button onclick="ubahQ(\'' + it.id + '\',-1)" aria-label="Kurang">−</button><span>' + q + '</span><button class="plus" onclick="ubahQ(\'' + it.id + '\',1)" aria-label="Tambah">+</button></div>';
     else aksi = '<button class="btn btn-oren" onclick="ubahQ(\'' + it.id + '\',1)">+ Troli</button>';
     return '<div class="card' + (it.lencana === 'HABIS' ? ' habis' : '') + '">' +
-      '<div class="thumb">' + gambar(it) + '</div>' +
+      thumb(it) +
       '<span class="badge b-' + it.lencana + '">' + label + '</span>' +
       '<div><div class="nama">' + esc(it.nama) + '</div><div class="baki">Baki: <b>' + it.tersedia + '</b> ' + esc(it.unit) + '</div></div>' +
       aksi + '</div>';
@@ -319,7 +333,7 @@ function paparTroli() {
   const su = KATALOG.senaraiUnit || { bahagian: [], unit: {} };
   const baris = ids.map((id) => {
     const it = itemById(id);
-    return '<div class="line"><div class="thumb">' + gambar(it) + '</div><div class="info"><span class="nama">' + esc(it.nama) + '</span>' +
+    return '<div class="line">' + thumb(it) + '<div class="info"><span class="nama">' + esc(it.nama) + '</span>' +
       '<span class="muted">Had: ' + hadItem(it) + ' ' + esc(it.unit) + ' · Baki ' + it.tersedia + '</span>' +
       '<button class="buang" onclick="ubahQ(\'' + id + '\',-999)">Buang</button></div>' +
       '<div class="stepper"><button onclick="ubahQ(\'' + id + '\',-1)" aria-label="Kurang">−</button><span>' + TROLI[id] + '</span><button class="plus" onclick="ubahQ(\'' + id + '\',1)" aria-label="Tambah">+</button></div></div>';
@@ -398,12 +412,13 @@ const LANGKAH = ['Dihantar', 'Sedang Disediakan', 'Sedia Diambil', 'Selesai'];
 
 async function semak() {
   const q = $('carianStatus').value.trim();
-  if (!q) { toast('Masukkan no. permohonan atau no. telefon.'); return; }
+  if (q.length < 3) { toast('Taip sekurang-kurangnya 3 huruf atau nombor untuk mencari.'); return; }
   $('hasilStatus').innerHTML = '<div class="muat"><div class="spin"></div></div>';
   try {
     const j = await api('semakPermohonan', { carian: q });
-    if (!j.permohonan.length) { $('hasilStatus').innerHTML = '<div class="kosong">Tiada permohonan dijumpai.</div>'; return; }
-    $('hasilStatus').innerHTML = j.permohonan.map(kadPermohonan).join('');
+    if (!j.permohonan.length) { $('hasilStatus').innerHTML = '<div class="kosong">Tiada permohonan dijumpai untuk “' + esc(q) + '”.</div>'; return; }
+    $('hasilStatus').innerHTML = '<p class="muted" style="margin:0 20px 10px">' + j.permohonan.length + ' permohonan dijumpai' + (j.permohonan.length >= 30 ? ' (30 terkini dipaparkan)' : '') + '</p>' +
+      j.permohonan.map(kadPermohonan).join('');
   } catch (e) {
     $('hasilStatus').innerHTML = '<div class="kosong">' + esc(e.message) + '</div>';
   }
@@ -438,7 +453,10 @@ function kadPermohonan(p) {
   }
   return '<div class="box">' +
     '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div style="display:flex;flex-direction:column;gap:2px">' +
-      '<span class="muted">No. Permohonan</span><strong style="font-size:17px">' + esc(p.no) + '</strong><span class="muted">Dihantar ' + esc(tarikh(p.tarikhMohon)) + '</span></div>' +
+      '<span class="muted">No. Permohonan</span><strong style="font-size:17px">' + esc(p.no) + '</strong>' +
+      '<span style="font-size:13px;font-weight:600">' + esc(p.nama) + '</span>' +
+      '<span class="muted">' + esc(p.bahagian) + (p.unit ? ' · ' + esc(p.unit) : '') + '</span>' +
+      '<span class="muted">Dihantar ' + esc(tarikh(p.tarikhMohon)) + '</span></div>' +
       '<span class="st-pill ' + kelas + '">' + esc(p.status) + '</span></div>' +
     tl +
     '<div style="border-top:1px solid var(--garis);padding-top:14px;display:flex;flex-direction:column;gap:10px"><h2 style="margin:0;font-size:15px">Item</h2>' + item +

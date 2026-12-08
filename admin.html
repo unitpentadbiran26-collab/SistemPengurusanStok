@@ -68,7 +68,8 @@
   .btn-merah{background:#fff;color:var(--merah);border:1px solid var(--merah)}
   .btn:disabled{opacity:.6;cursor:not-allowed}
   .kecil{height:34px;padding:0 10px;font-size:12px}
-  .gb{width:40px;height:40px;border-radius:8px;background:var(--teal-soft);object-fit:cover;display:flex;align-items:center;justify-content:center;color:var(--teal)}
+  .gb{position:relative;width:44px;height:44px;border-radius:10px;background:var(--teal-soft);display:flex;align-items:center;justify-content:center;color:var(--teal);overflow:hidden}
+  .gb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
   label.f input,label.f select,label.f textarea{height:44px;border:1px solid var(--garis2);border-radius:10px;padding:0 12px;background:#fff;color:var(--teks);width:100%;min-width:0}
   label.f textarea{height:auto;padding:10px 12px;resize:vertical}
@@ -170,6 +171,7 @@
 <div class="lapis" id="lapis" onclick="if(event.target===this)tutupModal()"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="ilustrasi.js"></script>
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbwBndMosda91sMZAsgKqc1Xfri9S5FyhCEObMo0L2qHgX1Tce8Gmx8nE3bGaCK24IBCPA/exec';
 
@@ -330,7 +332,7 @@ function paparItem() {
   const s = ITEM.filter((i) => !q || i.nama.toLowerCase().includes(q) || String(i.id).toLowerCase().includes(q));
   if (!s.length) { $('jItem').innerHTML = '<div class="kosong">Tiada item. Tekan "+ Item Baharu" untuk mula.</div>'; return; }
   $('jItem').innerHTML = '<table><thead><tr><th></th><th>Item</th><th>Kategori</th><th>Stok fizikal</th><th>Ditahan</th><th>Tersedia</th><th>Min / Had</th><th>Status</th><th></th></tr></thead><tbody>' +
-    s.map((i) => '<tr><td>' + (i.gambar ? '<img class="gb" src="' + esc(i.gambar) + '" alt="">' : '<div class="gb">' + IKON + '</div>') + '</td>' +
+    s.map((i) => '<tr><td>' + gbItem(i) + '</td>' +
       '<td><b>' + esc(i.nama) + '</b><br><span class="muted">' + esc(i.id) + ' · ' + esc(i.unit) + (i.lokasi ? ' · ' + esc(i.lokasi) : '') + '</span></td>' +
       '<td>' + esc(i.kategori) + '</td><td><b>' + i.stokSemasa + '</b></td><td>' + i.stokDitahan + '</td>' +
       '<td><span class="pill l-' + i.lencana + '">' + i.tersedia + '</span></td><td>' + i.parasMinimum + ' / ' + (i.had || '-') + '</td>' +
@@ -340,6 +342,10 @@ function paparItem() {
       '<button class="btn btn-garis kecil" onclick="borangPelarasan(\'' + i.id + '\')">Pelarasan</button></td></tr>').join('') + '</tbody></table>';
 }
 
+function gbItem(i) {
+  const il = window.ilustrasiItem ? ilustrasiItem(i.nama, i.kategori) : { bg: '#E0F2F1', svg: IKON };
+  return '<div class="gb" style="background:' + il.bg + '">' + il.svg + (i.gambar ? '<img src="' + esc(i.gambar) + '" alt="" onerror="this.remove()">' : '') + '</div>';
+}
 let gambarBaru = null, gambarLama = '';
 function borangItem(id) {
   const i = ITEM.find((x) => x.id === id) || { nama: '', kategori: '', unit: '', parasMinimum: 5, had: '', lokasi: '', status: 'Aktif', gambar: '' };
@@ -352,7 +358,8 @@ function borangItem(id) {
     '<label class="f">Had setiap permohonan<input id="iHad" type="number" min="0" placeholder="0 = tiada had" value="' + esc(i.had || '') + '"></label></div>' +
     '<div class="grid2"><label class="f">Lokasi simpanan<input id="iLok" placeholder="Contoh: Rak A1" value="' + esc(i.lokasi) + '"></label>' +
     '<label class="f">Status<select id="iStatus"><option' + (i.status === 'Aktif' ? ' selected' : '') + '>Aktif</option><option' + (i.status !== 'Aktif' ? ' selected' : '') + '>Tidak Aktif</option></select></label></div>' +
-    '<label class="f">Gambar (pilihan)<input type="file" accept="image/*" onchange="pilihGambar(this)"></label>' +
+    '<label class="f">Gambar sebenar (pilihan)<input type="file" accept="image/*" onchange="pilihGambar(this)"></label>' +
+    '<span class="muted" style="margin-top:-8px">Jika tiada gambar, ilustrasi dipilih automatik ikut nama item.</span>' +
     '<div id="pratonton">' + (i.gambar ? '<img src="' + esc(i.gambar) + '" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:12px">' : '') + '</div>' +
     (id ? '' : '<p class="muted" style="margin:0">Item baharu bermula dengan stok 0. Guna butang "+ Stok" untuk masukkan stok.</p>') +
     '<div class="aksi"><button class="btn btn-garis" onclick="tutupModal()">Batal</button><button class="btn btn-teal" id="btnItem" onclick="simpanItem(\'' + (id || '') + '\')">Simpan</button></div>');
