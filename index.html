@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B4F5C">
+<title>Mall Stok</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --teal:#0B4F5C; --teal-soft:#E0F2F1; --oren:#C2410C; --oren-terang:#F97316;
+    --krim:#FFF8F1; --teks:#1C1917; --kelabu:#57534E; --garis:#E7E5E4; --garis2:#D6D3D1;
+    --hijau-bg:#DCFCE7; --hijau:#166534; --kuning-bg:#FEF3C7; --kuning:#92400E; --habis-bg:#E7E5E4; --habis:#44403C;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;background:var(--krim);color:var(--teks);font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+  button,input,select,textarea{font-family:inherit;font-size:15px}
+  .app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:96px;position:relative}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  /* Header */
+  .hero{background:var(--teal);color:#fff;padding:20px 20px 24px;border-radius:0 0 24px 24px;display:flex;flex-direction:column;gap:14px}
+  .hero-top{display:flex;justify-content:space-between;align-items:center}
+  .hero small{font-size:13px;color:#CDEBEF}
+  .hero h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.5px}
+  .icon-btn{position:relative;width:44px;height:44px;border-radius:14px;border:none;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .bubble{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--oren-terang);color:var(--teks);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .search{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:0 14px;height:46px;color:var(--kelabu)}
+  .search input{flex:1;border:none;outline:none;background:transparent;color:var(--teks);min-width:0}
+  /* Chips */
+  .chips{display:flex;gap:8px;padding:18px 20px 6px;overflow-x:auto;scrollbar-width:none}
+  .chip{flex-shrink:0;height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--garis2);background:#fff;color:#44403C;font-weight:600;font-size:13px;cursor:pointer}
+  .chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+  .sec-head{display:flex;justify-content:space-between;align-items:baseline;padding:12px 20px 10px}
+  .sec-head h2{margin:0;font-size:17px}
+  .sec-head span{font-size:12px;color:var(--kelabu)}
+  /* Grid */
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 20px}
+  @media (min-width:520px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .card{background:#fff;border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 2px rgba(28,25,23,.06)}
+  .card.habis{opacity:.7}
+  .thumb{height:104px;border-radius:12px;background:var(--teal-soft);display:flex;align-items:center;justify-content:center;color:var(--teal);overflow:hidden}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .badge{align-self:flex-start;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+  .b-ADA{background:var(--hijau-bg);color:var(--hijau)} .b-RENDAH{background:var(--kuning-bg);color:var(--kuning)} .b-HABIS{background:var(--habis-bg);color:var(--habis)}
+  .nama{font-size:14px;font-weight:700;line-height:1.3}
+  .baki{font-size:12px;color:var(--kelabu)} .baki b{color:var(--teks)}
+  .btn{height:44px;border:none;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;padding:0 16px}
+  .btn-oren{background:var(--oren);color:#fff} .btn-teal{background:var(--teal);color:#fff}
+  .btn-garis{background:#fff;color:var(--teal);border:1px solid var(--teal)}
+  .btn-mati{background:var(--garis);color:var(--kelabu);cursor:not-allowed}
+  .btn-blok{width:100%;height:52px;border-radius:16px;font-size:15px;font-weight:800}
+  .btn:disabled{opacity:.6;cursor:not-allowed}
+  .stepper{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .stepper button{width:40px;height:40px;border-radius:10px;border:1px solid var(--garis2);background:#fff;font-size:18px;font-weight:700;color:var(--teks);cursor:pointer}
+  .stepper button.plus{background:var(--teal);border:none;color:#fff}
+  .stepper span{min-width:24px;text-align:center;font-weight:800}
+  /* Page header */
+  .phead{display:flex;align-items:center;gap:12px;padding:20px}
+  .phead h1{margin:0;font-size:22px;font-weight:800}
+  .back{width:44px;height:44px;border-radius:14px;background:#fff;border:1px solid var(--garis);display:flex;align-items:center;justify-content:center;color:var(--teks);cursor:pointer}
+  .box{background:#fff;border-radius:20px;padding:18px;margin:0 20px 16px;display:flex;flex-direction:column;gap:14px}
+  .line{display:flex;gap:12px;align-items:center}
+  .line .thumb{width:56px;height:56px;flex-shrink:0}
+  .line .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .buang{background:none;border:none;color:var(--oren);font-size:12px;font-weight:700;cursor:pointer;padding:4px 0;align-self:flex-start}
+  label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+  label.f input,label.f select,label.f textarea{height:46px;border:1px solid var(--garis2);border-radius:12px;padding:0 12px;background:#fff;color:var(--teks);width:100%;min-width:0}
+  label.f textarea{height:auto;padding:10px 12px;resize:vertical}
+  .dua{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .wajib{color:var(--oren)}
+  .muted{font-size:12px;color:var(--kelabu)}
+  .kosong{text-align:center;padding:40px 24px;color:var(--kelabu);display:flex;flex-direction:column;align-items:center;gap:12px}
+  /* Status */
+  .st-pill{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap}
+  .s-Dihantar{background:#FFEDD5;color:#9A3412} .s-Sedang{background:var(--teal-soft);color:var(--teal)}
+  .s-Sedia{background:var(--hijau-bg);color:var(--hijau)} .s-Selesai{background:var(--habis-bg);color:var(--habis)}
+  .s-Ditolak{background:#FEE2E2;color:#991B1B} .s-Dibatalkan{background:var(--habis-bg);color:var(--habis)}
+  ol.tl{list-style:none;margin:0;padding:0}
+  ol.tl li{display:flex;gap:12px}
+  .tl-dot{width:24px;display:flex;flex-direction:column;align-items:center}
+  .tl-dot i{width:24px;height:24px;border-radius:12px;border:2px solid var(--garis2);background:#fff;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-style:normal;font-weight:800}
+  .tl-dot b{flex:1;width:2px;min-height:20px;background:var(--garis)}
+  li.done .tl-dot i{background:var(--teal);border-color:var(--teal)} li.done .tl-dot b{background:var(--teal)}
+  li.now .tl-dot i{background:var(--oren-terang);border-color:var(--oren-terang)}
+  li:last-child .tl-dot b{background:transparent}
+  .tl-txt{display:flex;flex-direction:column;gap:2px;padding-bottom:14px}
+  .tl-txt strong{font-size:14px} li.todo .tl-txt strong{color:var(--kelabu)}
+  .itab{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;font-size:13px;align-items:center}
+  .itab.h{font-size:12px;color:var(--kelabu);font-weight:600}
+  .itab span:not(:first-child){text-align:center}
+  .nota{font-size:13px;border-radius:12px;padding:10px 12px}
+  .nota.k{background:var(--kuning-bg);color:var(--kuning)} .nota.m{background:#FEE2E2;color:#991B1B}
+  .ambil{background:var(--teal);color:#fff;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
+  .ambil .btn{background:var(--oren-terang);color:var(--teks)}
+  /* Nav */
+  nav.bawah{position:fixed;left:0;right:0;bottom:0;height:72px;padding-bottom:env(safe-area-inset-bottom);background:#fff;border-top:1px solid var(--garis);display:flex;justify-content:center;z-index:20}
+  nav.bawah .in{max-width:560px;width:100%;display:flex;justify-content:space-around;align-items:center}
+  nav.bawah button{position:relative;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--kelabu);min-width:72px;min-height:56px;justify-content:center;cursor:pointer}
+  nav.bawah button.on{color:var(--oren);font-weight:800}
+  nav.bawah .bubble{top:2px;right:14px}
+  /* Modal & toast */
+  .lapis{position:fixed;inset:0;background:rgba(28,25,23,.5);display:none;align-items:flex-end;justify-content:center;z-index:50}
+  .lapis.buka{display:flex}
+  .modal{background:#fff;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+  .modal h3{margin:0;font-size:18px}
+  .modal .aksi{display:flex;gap:10px} .modal .aksi .btn{flex:1;height:50px}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--teks);color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;max-width:90%;z-index:60;display:none}
+  .muat{display:flex;justify-content:center;padding:40px}
+  .spin{width:32px;height:32px;border-radius:50%;border:3px solid var(--garis);border-top-color:var(--teal);animation:p 0.8s linear infinite}
+  @keyframes p{to{transform:rotate(360deg)}}
+  .skel{background:linear-gradient(90deg,#f0eeec 25%,#e7e5e4 50%,#f0eeec 75%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:18px;height:240px}
+  @keyframes sk{to{background-position:-200% 0}}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ========== KEDAI ========== -->
+  <section id="v-kedai">
+    <div class="hero">
+      <div class="hero-top">
+        <div><small>Selamat datang ke</small><h1 id="namaSistem">Mall Stok</h1></div>
+        <button class="icon-btn" onclick="pergi('troli')" aria-label="Buka troli">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L22 8H6"/></svg>
+          <span class="bubble" id="bubbleAtas" hidden>0</span>
+        </button>
+      </div>
+      <label class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="sr">Cari item</span>
+        <input type="search" id="cari" placeholder="Cari kertas, pen, fail…" oninput="paparKedai()">
+      </label>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="sec-head"><h2 id="tajukKat">Semua item</h2><span id="kiraItem"></span></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- ========== TROLI ========== -->
+  <section id="v-troli" hidden>
+    <div class="phead">
+      <button class="back" onclick="pergi('kedai')" aria-label="Kembali ke kedai"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <h1>Troli Saya</h1>
+    </div>
+    <div id="troliIsi"></div>
+  </section>
+
+  <!-- ========== PERMOHONAN SAYA ========== -->
+  <section id="v-status" hidden>
+    <div class="phead">
+      <button class="back" onclick="pergi('kedai')" aria-label="Kembali ke kedai"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <h1>Permohonan Saya</h1>
+    </div>
+    <div style="padding:0 20px 16px">
+      <label class="f">Semak dengan no. permohonan atau no. telefon
+        <span style="display:flex;gap:8px">
+          <input type="search" id="carianStatus" placeholder="STK-2026-0001 / 01X-XXXXXXX" onkeydown="if(event.key==='Enter')semak()">
+          <button class="btn btn-teal" onclick="semak()">Semak</button>
+        </span>
+      </label>
+    </div>
+    <div id="hasilStatus"></div>
+  </section>
+</div>
+
+<nav class="bawah" aria-label="Navigasi utama"><div class="in">
+  <button id="n-kedai" class="on" onclick="pergi('kedai')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 4.5 4h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v7h14v-7"/></svg>Kedai</button>
+  <button id="n-troli" onclick="pergi('troli')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L22 8H6"/></svg>Troli<span class="bubble" id="bubbleBawah" hidden>0</span></button>
+  <button id="n-status" onclick="pergi('status')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Permohonan Saya</button>
+</div></nav>
+
+<div class="lapis" id="lapis" onclick="if(event.target===this)tutupModal()"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* =========================================================
+   KONFIGURASI
+   ========================================================= */
+const API_URL = 'https://script.google.com/macros/s/AKfycbwBndMosda91sMZAsgKqc1Xfri9S5FyhCEObMo0L2qHgX1Tce8Gmx8nE3bGaCK24IBCPA/exec';
+
+/* =========================================================
+   KEADAAN
+   ========================================================= */
+let KATALOG = { kategori: [], item: [], senaraiUnit: { bahagian: [], unit: {} }, lokasiStor: '' };
+let katPilih = 'Semua';
+let TROLI = simpanBaca('ms_troli', {});        // { idItem: kuantiti }
+let PEMOHON = simpanBaca('ms_pemohon', null);  // maklumat pemohon tersimpan
+
+function simpanBaca(k, lalai) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : lalai; } catch (e) { return lalai; } }
+function simpanTulis(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+/* =========================================================
+   API
+   ========================================================= */
+async function api(action, data) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ action: action }, data || {}))
+  });
+  if (!res.ok) throw new Error('Rangkaian bermasalah (' + res.status + ')');
+  const j = await res.json();
+  if (!j.ok) throw new Error(j.mesej || 'Ralat tidak diketahui');
+  return j;
+}
+
+/* =========================================================
+   UTILITI
+   ========================================================= */
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = (id) => document.getElementById(id);
+const IKON_ITEM = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>';
+function gambar(it) { return it.gambar ? '<img src="' + esc(it.gambar) + '" alt="" loading="lazy" onerror="this.replaceWith(document.createRange().createContextualFragment(IKON_ITEM))">' : IKON_ITEM; }
+function tarikh(d) {
+  if (!d) return '';
+  const t = new Date(d); if (isNaN(t)) return '';
+  return t.toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' +
+         t.toLocaleTimeString('ms-MY', { hour: 'numeric', minute: '2-digit' });
+}
+let toastT;
+function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', 3500); }
+function bukaModal(html) { $('modal').innerHTML = html; $('lapis').classList.add('buka'); }
+function tutupModal() { $('lapis').classList.remove('buka'); }
+function itemById(id) { return KATALOG.item.find((i) => i.id === id); }
+function hadItem(it) { return Math.max(0, Math.min(it.tersedia, it.had || it.tersedia)); }
+
+/* =========================================================
+   NAVIGASI
+   ========================================================= */
+function pergi(v) {
+  ['kedai', 'troli', 'status'].forEach((x) => { $('v-' + x).hidden = x !== v; $('n-' + x).classList.toggle('on', x === v); });
+  if (v === 'troli') paparTroli();
+  if (v === 'status' && !$('carianStatus').value && PEMOHON && PEMOHON.telefon) { $('carianStatus').value = PEMOHON.telefon; semak(); }
+  window.scrollTo(0, 0);
+}
+
+/* =========================================================
+   KEDAI
+   ========================================================= */
+async function muatKatalog(senyap) {
+  if (!senyap) $('grid').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+  try {
+    const j = await api('getKatalog');
+    KATALOG = j;
+    $('namaSistem').textContent = j.namaSistem || 'Mall Stok';
+    bersihTroli();
+    paparKedai();
+  } catch (e) {
+    $('grid').innerHTML = '<div class="kosong" style="grid-column:1/-1">Gagal memuatkan item.<br>' + esc(e.message) +
+      '<button class="btn btn-teal" onclick="muatKatalog()">Cuba lagi</button></div>';
+  }
+}
+
+function paparKedai() {
+  const kats = ['Semua'].concat(KATALOG.kategori.map((k) => k.nama));
+  $('chips').innerHTML = kats.map((k, i) => '<button class="chip' + (k === katPilih ? ' on' : '') + '" onclick="pilihKat(' + i + ')">' + esc(k) + '</button>').join('');
+  const q = $('cari').value.trim().toLowerCase();
+  const senarai = KATALOG.item.filter((i) => (katPilih === 'Semua' || i.kategori === katPilih) && (!q || i.nama.toLowerCase().includes(q)));
+  $('tajukKat').textContent = katPilih === 'Semua' ? 'Semua item' : katPilih;
+  $('kiraItem').textContent = senarai.length + ' item';
+  if (!senarai.length) { $('grid').innerHTML = '<div class="kosong" style="grid-column:1/-1">Tiada item dijumpai.</div>'; kemasBubble(); return; }
+  $('grid').innerHTML = senarai.map((it) => {
+    const label = { ADA: 'Ada stok', RENDAH: 'Hampir habis', HABIS: 'Habis Stok' }[it.lencana];
+    const q = TROLI[it.id] || 0;
+    let aksi;
+    if (it.lencana === 'HABIS') aksi = '<button class="btn btn-mati" disabled>Habis Stok</button>';
+    else if (q > 0) aksi = '<div class="stepper"><button onclick="ubahQ(\'' + it.id + '\',-1)" aria-label="Kurang">−</button><span>' + q + '</span><button class="plus" onclick="ubahQ(\'' + it.id + '\',1)" aria-label="Tambah">+</button></div>';
+    else aksi = '<button class="btn btn-oren" onclick="ubahQ(\'' + it.id + '\',1)">+ Troli</button>';
+    return '<div class="card' + (it.lencana === 'HABIS' ? ' habis' : '') + '">' +
+      '<div class="thumb">' + gambar(it) + '</div>' +
+      '<span class="badge b-' + it.lencana + '">' + label + '</span>' +
+      '<div><div class="nama">' + esc(it.nama) + '</div><div class="baki">Baki: <b>' + it.tersedia + '</b> ' + esc(it.unit) + '</div></div>' +
+      aksi + '</div>';
+  }).join('');
+  kemasBubble();
+}
+function pilihKat(i) { katPilih = i === 0 ? 'Semua' : KATALOG.kategori[i - 1].nama; paparKedai(); }
+
+function ubahQ(id, d) {
+  const it = itemById(id); if (!it) return;
+  const max = hadItem(it);
+  const baru = Math.max(0, Math.min(max, (TROLI[id] || 0) + d));
+  if (d > 0 && baru === (TROLI[id] || 0)) toast('Had maksimum ' + max + ' ' + it.unit + ' untuk item ini.');
+  if (baru === 0) delete TROLI[id]; else TROLI[id] = baru;
+  simpanTulis('ms_troli', TROLI);
+  if (!$('v-troli').hidden) paparTroli(); else paparKedai();
+}
+
+function bersihTroli() {
+  // Selaraskan troli dengan stok terkini
+  let berubah = false;
+  Object.keys(TROLI).forEach((id) => {
+    const it = itemById(id);
+    const max = it ? hadItem(it) : 0;
+    if (!max) { delete TROLI[id]; berubah = true; }
+    else if (TROLI[id] > max) { TROLI[id] = max; berubah = true; }
+  });
+  if (berubah) { simpanTulis('ms_troli', TROLI); toast('Troli dikemas kini mengikut stok terkini.'); }
+}
+
+function kemasBubble() {
+  const n = Object.values(TROLI).reduce((a, b) => a + b, 0);
+  ['bubbleAtas', 'bubbleBawah'].forEach((b) => { $(b).hidden = n === 0; $(b).textContent = n; });
+}
+
+/* =========================================================
+   TROLI & CHECKOUT
+   ========================================================= */
+function paparTroli() {
+  kemasBubble();
+  const ids = Object.keys(TROLI).filter(itemById);
+  if (!ids.length) {
+    $('troliIsi').innerHTML = '<div class="kosong">Troli anda kosong.<button class="btn btn-oren" onclick="pergi(\'kedai\')">Pergi ke Kedai</button></div>';
+    return;
+  }
+  const p = PEMOHON || {};
+  const su = KATALOG.senaraiUnit || { bahagian: [], unit: {} };
+  const baris = ids.map((id) => {
+    const it = itemById(id);
+    return '<div class="line"><div class="thumb">' + gambar(it) + '</div><div class="info"><span class="nama">' + esc(it.nama) + '</span>' +
+      '<span class="muted">Had: ' + hadItem(it) + ' ' + esc(it.unit) + ' · Baki ' + it.tersedia + '</span>' +
+      '<button class="buang" onclick="ubahQ(\'' + id + '\',-999)">Buang</button></div>' +
+      '<div class="stepper"><button onclick="ubahQ(\'' + id + '\',-1)" aria-label="Kurang">−</button><span>' + TROLI[id] + '</span><button class="plus" onclick="ubahQ(\'' + id + '\',1)" aria-label="Tambah">+</button></div></div>';
+  }).join('');
+  const jumlah = ids.reduce((a, id) => a + TROLI[id], 0);
+  $('troliIsi').innerHTML =
+    '<div class="box">' + baris + '</div>' +
+    '<form class="box" id="borang" onsubmit="hantar(event)" novalidate>' +
+      '<div><h2 style="margin:0;font-size:17px">Maklumat Pemohon</h2><span class="muted">Ruangan bertanda <span class="wajib">*</span> wajib diisi.</span></div>' +
+      '<label class="f">Nama penuh <span class="wajib">*</span><input name="nama" required autocomplete="name" value="' + esc(p.nama) + '"></label>' +
+      '<label class="f">Jawatan / Gred <span class="wajib">*</span><input name="jawatan" required value="' + esc(p.jawatan) + '"></label>' +
+      '<label class="f">Bahagian <span class="wajib">*</span><select name="bahagian" id="selBahagian" required onchange="isiUnit()"><option value="">Pilih bahagian</option>' +
+        su.bahagian.map((b) => '<option' + (b === p.bahagian ? ' selected' : '') + '>' + esc(b) + '</option>').join('') + '</select></label>' +
+      '<label class="f" id="wrapUnit">Unit <span class="wajib">*</span><select name="unit" id="selUnit"></select></label>' +
+      '<div class="dua"><label class="f">No. Telefon <span class="wajib">*</span><input name="telefon" type="tel" inputmode="tel" required value="' + esc(p.telefon) + '"></label>' +
+      '<label class="f">E-mel<input name="emel" type="email" inputmode="email" value="' + esc(p.emel) + '"></label></div>' +
+      '<label class="f">Catatan (pilihan)<textarea name="catatan" rows="3"></textarea></label>' +
+      '<label style="display:flex;align-items:center;gap:10px;font-size:13px;min-height:44px"><input type="checkbox" name="ingat" ' + 'checked' + ' style="width:20px;height:20px;accent-color:#0B4F5C">Ingat maklumat saya</label>' +
+      '<div style="display:flex;justify-content:space-between;font-size:14px"><span class="muted" style="font-size:14px">Jumlah</span><strong>' + ids.length + ' jenis · ' + jumlah + ' unit</strong></div>' +
+      '<button type="submit" class="btn btn-oren btn-blok" id="btnHantar">Hantar Permohonan</button>' +
+      '<span class="muted" style="text-align:center">Stok akan ditahan untuk anda sehingga permohonan diproses.</span>' +
+    '</form>';
+  isiUnit(p.unit);
+}
+
+function isiUnit(pilih) {
+  const b = $('selBahagian').value;
+  const units = (KATALOG.senaraiUnit.unit || {})[b] || [];
+  const sel = $('selUnit');
+  if (!b) { sel.innerHTML = '<option value="">Pilih bahagian dahulu</option>'; sel.disabled = true; $('wrapUnit').hidden = false; return; }
+  if (!units.length) { sel.innerHTML = '<option value="">(Tiada unit)</option>'; sel.disabled = true; $('wrapUnit').hidden = true; return; }
+  $('wrapUnit').hidden = false; sel.disabled = false;
+  sel.innerHTML = '<option value="">Pilih unit</option>' + units.map((u) => '<option' + (u === pilih ? ' selected' : '') + '>' + esc(u) + '</option>').join('');
+}
+
+async function hantar(e) {
+  e.preventDefault();
+  const f = new FormData($('borang'));
+  const p = {
+    nama: (f.get('nama') || '').trim(), jawatan: (f.get('jawatan') || '').trim(),
+    bahagian: f.get('bahagian') || '', unit: f.get('unit') || '',
+    telefon: (f.get('telefon') || '').trim(), emel: (f.get('emel') || '').trim(), catatan: (f.get('catatan') || '').trim()
+  };
+  const units = (KATALOG.senaraiUnit.unit || {})[p.bahagian] || [];
+  const kurang = [];
+  if (!p.nama) kurang.push('Nama'); if (!p.jawatan) kurang.push('Jawatan/Gred');
+  if (!p.bahagian) kurang.push('Bahagian'); if (units.length && !p.unit) kurang.push('Unit');
+  if (p.telefon.replace(/\D/g, '').length < 9) kurang.push('No. Telefon yang sah');
+  if (p.emel && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.emel)) kurang.push('E-mel yang sah');
+  if (kurang.length) { toast('Sila isi: ' + kurang.join(', ')); return; }
+
+  const btn = $('btnHantar'); btn.disabled = true; btn.textContent = 'Menghantar…';
+  try {
+    const item = Object.keys(TROLI).map((id) => ({ id: id, kuantiti: TROLI[id] }));
+    const j = await api('hantarPermohonan', { pemohon: p, item: item });
+    if (f.get('ingat')) { PEMOHON = { nama: p.nama, jawatan: p.jawatan, bahagian: p.bahagian, unit: p.unit, telefon: p.telefon, emel: p.emel }; simpanTulis('ms_pemohon', PEMOHON); }
+    else { PEMOHON = null; simpanTulis('ms_pemohon', null); }
+    TROLI = {}; simpanTulis('ms_troli', TROLI);
+    muatKatalog(true);
+    bukaModal('<h3>Permohonan berjaya dihantar</h3>' +
+      '<p style="margin:0">No. permohonan anda:</p><strong style="font-size:22px;color:var(--teal)">' + esc(j.noPermohonan) + '</strong>' +
+      '<p class="muted" style="margin:0">Anda akan dimaklumkan apabila item sedia untuk diambil.</p>' +
+      '<div class="aksi"><button class="btn btn-garis" onclick="tutupModal();pergi(\'kedai\')">Ke Kedai</button>' +
+      '<button class="btn btn-teal" onclick="tutupModal();$(\'carianStatus\').value=\'' + esc(j.noPermohonan) + '\';pergi(\'status\');semak()">Lihat Status</button></div>');
+  } catch (err) {
+    toast(err.message);
+    btn.disabled = false; btn.textContent = 'Hantar Permohonan';
+    muatKatalog(true);
+  }
+}
+
+/* =========================================================
+   PERMOHONAN SAYA
+   ========================================================= */
+const LANGKAH = ['Dihantar', 'Sedang Disediakan', 'Sedia Diambil', 'Selesai'];
+
+async function semak() {
+  const q = $('carianStatus').value.trim();
+  if (!q) { toast('Masukkan no. permohonan atau no. telefon.'); return; }
+  $('hasilStatus').innerHTML = '<div class="muat"><div class="spin"></div></div>';
+  try {
+    const j = await api('semakPermohonan', { carian: q });
+    if (!j.permohonan.length) { $('hasilStatus').innerHTML = '<div class="kosong">Tiada permohonan dijumpai.</div>'; return; }
+    $('hasilStatus').innerHTML = j.permohonan.map(kadPermohonan).join('');
+  } catch (e) {
+    $('hasilStatus').innerHTML = '<div class="kosong">' + esc(e.message) + '</div>';
+  }
+}
+
+function kadPermohonan(p) {
+  const kelas = 's-' + p.status.split(' ')[0];
+  let tl = '';
+  if (p.status === 'Ditolak' || p.status === 'Dibatalkan') {
+    tl = '<div class="nota m">Permohonan ' + p.status.toLowerCase() + '.' + (p.catatanAdmin ? '<br>Sebab: ' + esc(p.catatanAdmin) : '') + '</div>';
+  } else {
+    const idx = LANGKAH.indexOf(p.status);
+    const masa = [tarikh(p.tarikhMohon), '', tarikh(p.tarikhSedia), tarikh(p.tarikhTerima)];
+    const nota = ['', 'Pengurus stor sedang menyediakan item', '', 'Selepas anda sahkan terima'];
+    tl = '<ol class="tl">' + LANGKAH.map((s, i) => {
+      const k = i < idx ? 'done' : i === idx ? (s === 'Selesai' ? 'done' : 'now') : 'todo';
+      return '<li class="' + k + '"><div class="tl-dot"><i>' + (k === 'todo' ? '' : '✓') + '</i><b></b></div>' +
+        '<div class="tl-txt"><strong>' + s + '</strong><span class="muted">' + esc(masa[i] || (k === 'todo' ? nota[i] : '')) + '</span></div></li>';
+    }).join('') + '</ol>';
+  }
+  const adaLulus = p.item.some((i) => i.lulus !== null);
+  const kurang = p.item.filter((i) => i.lulus !== null && i.lulus < i.mohon);
+  const item = '<div class="itab h"><span>Item</span><span>Dimohon</span><span>' + (adaLulus ? 'Diluluskan' : '') + '</span></div>' +
+    p.item.map((i) => '<div class="itab"><span style="font-weight:600">' + esc(i.nama) + '</span><span>' + i.mohon + ' ' + esc(i.unit) + '</span><span style="font-weight:700;color:' +
+      (i.lulus !== null && i.lulus < i.mohon ? 'var(--kuning)' : 'var(--hijau)') + '">' + (i.lulus === null ? '' : i.lulus + ' ' + esc(i.unit)) + '</span></div>').join('');
+  let aksi = '';
+  if (p.status === 'Sedia Diambil') {
+    aksi = '<div class="ambil"><span style="font-size:14px;line-height:1.5">Item anda sudah siap. Sila ambil di <strong>' + esc(KATALOG.lokasiStor || 'stor') + '</strong>, kemudian tekan butang di bawah.</span>' +
+      '<button class="btn btn-blok" onclick="tanyaTelefon(\'terima\',\'' + p.no + '\')">Sudah Terima</button></div>';
+  } else if (p.status === 'Dihantar') {
+    aksi = '<button class="btn btn-garis" style="color:#991B1B;border-color:#991B1B" onclick="tanyaTelefon(\'batal\',\'' + p.no + '\')">Batal Permohonan</button>';
+  }
+  return '<div class="box">' +
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div style="display:flex;flex-direction:column;gap:2px">' +
+      '<span class="muted">No. Permohonan</span><strong style="font-size:17px">' + esc(p.no) + '</strong><span class="muted">Dihantar ' + esc(tarikh(p.tarikhMohon)) + '</span></div>' +
+      '<span class="st-pill ' + kelas + '">' + esc(p.status) + '</span></div>' +
+    tl +
+    '<div style="border-top:1px solid var(--garis);padding-top:14px;display:flex;flex-direction:column;gap:10px"><h2 style="margin:0;font-size:15px">Item</h2>' + item +
+    (p.catatanAdmin && p.status !== 'Ditolak' ? '<div class="nota k">' + esc(p.catatanAdmin) + '</div>' : (kurang.length ? '<div class="nota k">Sebahagian item diluluskan kurang kerana stok terhad.</div>' : '')) +
+    '</div>' + aksi + '</div>';
+}
+
+/* Pengesahan no. telefon (tanpa prompt() – selamat untuk WebView Android) */
+function tanyaTelefon(jenis, no) {
+  const tel = (PEMOHON && PEMOHON.telefon) || '';
+  const tajuk = jenis === 'terima' ? 'Sahkan terima item' : 'Batal permohonan?';
+  const ket = jenis === 'terima' ? 'Pastikan anda sudah mengambil semua item untuk ' + no + '.' : 'Stok yang ditahan untuk ' + no + ' akan dilepaskan.';
+  bukaModal('<h3>' + tajuk + '</h3><p class="muted" style="margin:0;font-size:14px">' + esc(ket) + '</p>' +
+    '<label class="f">No. telefon pemohon (untuk pengesahan)<input id="telSah" type="tel" inputmode="tel" value="' + esc(tel) + '"></label>' +
+    '<div class="aksi"><button class="btn btn-garis" onclick="tutupModal()">Kembali</button>' +
+    '<button class="btn ' + (jenis === 'terima' ? 'btn-teal' : 'btn-oren') + '" id="btnSah" onclick="sahkan(\'' + jenis + '\',\'' + no + '\')">' + (jenis === 'terima' ? 'Sudah Terima' : 'Ya, Batal') + '</button></div>');
+}
+
+async function sahkan(jenis, no) {
+  const btn = $('btnSah'); btn.disabled = true;
+  try {
+    const j = await api(jenis === 'terima' ? 'sahkanTerima' : 'batalPermohonan', { noPermohonan: no, telefon: $('telSah').value });
+    tutupModal(); toast(j.mesej);
+    if (jenis === 'batal') muatKatalog(true);
+    semak();
+  } catch (e) { toast(e.message); btn.disabled = false; }
+}
+
+/* =========================================================
+   MULA
+   ========================================================= */
+muatKatalog();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) muatKatalog(true); });
+</script>
+</body>
+</html>
