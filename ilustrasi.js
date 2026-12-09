@@ -1,5 +1,5 @@
 /* =========================================================
-   Mall Stok – Ilustrasi item automatik
+   Pengurusan Stok Ko-Nelayan – Ilustrasi item automatik
    Dipilih ikut kata kunci dalam NAMA item (kemudian kategori).
    Jika item ada Gambar_URL, gambar sebenar digunakan.
    Tambah jenis baharu: tambah satu entri dalam ILUSTRASI.
