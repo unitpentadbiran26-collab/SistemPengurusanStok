@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B4F5C">
 <meta name="robots" content="noindex">
-<title>Mall Stok – Panel Pengurus Stor</title>
+<title>Pengurusan Stok Ko-Nelayan – Panel Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -97,8 +97,12 @@
 <!-- ================= LOG MASUK ================= -->
 <div class="login" id="skrinLogin">
   <form onsubmit="login(event)">
-    <div><h1>Mall Stok</h1><span class="muted">Panel Pengurus Stor</span></div>
-    <label class="f">E-mel<input id="lEmel" type="email" autocomplete="username" required></label>
+    <div style="display:flex;flex-direction:column;gap:3px">
+      <span class="muted" style="font-weight:600">Korporasi Kemajuan Perikanan dan Nelayan Sabah</span>
+      <h1>Unit Pentadbiran</h1>
+      <span class="muted">Pengurusan Stok Ko-Nelayan · Panel Admin</span>
+    </div>
+    <label class="f">Nama atau e-mel<input id="lEmel" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Contoh: Pengurus Stor" required></label>
     <label class="f">Kata laluan<input id="lKata" type="password" autocomplete="current-password" required></label>
     <div class="ralat" id="lRalat" hidden></div>
     <button class="btn btn-teal" style="height:48px" id="lBtn">Log Masuk</button>
@@ -108,7 +112,7 @@
 <!-- ================= PANEL ================= -->
 <div class="shell" id="skrinPanel" hidden>
   <nav class="sisi" aria-label="Menu admin">
-    <div class="jenama"><strong>Mall Stok</strong><span>Panel Pengurus Stor</span></div>
+    <div class="jenama"><span style="font-size:11px;line-height:1.35">Korporasi Kemajuan Perikanan dan Nelayan Sabah</span><strong>Unit Pentadbiran</strong><span>Pengurusan Stok Ko-Nelayan</span></div>
     <button id="m-permohonan" class="on" onclick="menu('permohonan')">Permohonan <span class="kira" id="kiraBaru" hidden></span></button>
     <button id="m-item" onclick="menu('item')">Item &amp; Stok</button>
     <button id="m-transaksi" onclick="menu('transaksi')">Transaksi Stok</button>
@@ -211,7 +215,7 @@ async function login(e) {
   e.preventDefault();
   $('lBtn').disabled = true; $('lRalat').hidden = true;
   try {
-    const j = await api('adminLogin', { emel: $('lEmel').value, kataLaluan: $('lKata').value });
+    const j = await api('adminLogin', { pengguna: $('lEmel').value, kataLaluan: $('lKata').value });
     SESI = { token: j.token, admin: j.admin }; tulis('ms_admin', SESI);
     $('lKata').value = '';
     mulaPanel();
