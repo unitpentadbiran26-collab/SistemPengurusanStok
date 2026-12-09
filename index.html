@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B4F5C">
-<title>Mall Stok</title>
+<title>Pengurusan Stok Ko-Nelayan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -23,7 +23,10 @@
   /* Header */
   .hero{background:var(--teal);color:#fff;padding:20px 20px 24px;border-radius:0 0 24px 24px;display:flex;flex-direction:column;gap:14px}
   .hero-top{display:flex;justify-content:space-between;align-items:center}
-  .hero small{font-size:13px;color:#CDEBEF}
+  .hero-top{gap:12px;align-items:flex-start}
+  .jenama{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .jenama .j1{font-size:12px;font-weight:600;color:#CDEBEF;line-height:1.35}
+  .jenama .j3{font-size:12px;color:#9FD3DA;font-weight:500}
   .hero h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.5px}
   .icon-btn{position:relative;width:44px;height:44px;border-radius:14px;border:none;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
   .bubble{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--oren-terang);color:var(--teks);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
@@ -123,7 +126,11 @@
   <section id="v-kedai">
     <div class="hero">
       <div class="hero-top">
-        <div><small>Selamat datang ke</small><h1 id="namaSistem">Mall Stok</h1></div>
+        <div class="jenama">
+          <span class="j1">Korporasi Kemajuan Perikanan dan Nelayan Sabah</span>
+          <h1>Unit Pentadbiran</h1>
+          <span class="j3">Pengurusan Stok Ko-Nelayan</span>
+        </div>
         <button class="icon-btn" onclick="pergi('troli')" aria-label="Buka troli">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L22 8H6"/></svg>
           <span class="bubble" id="bubbleAtas" hidden>0</span>
@@ -258,7 +265,6 @@ async function muatKatalog(senyap) {
   try {
     const j = await api('getKatalog');
     KATALOG = j;
-    $('namaSistem').textContent = j.namaSistem || 'Mall Stok';
     bersihTroli();
     paparKedai();
   } catch (e) {
@@ -391,6 +397,7 @@ async function hantar(e) {
     const j = await api('hantarPermohonan', { pemohon: p, item: item });
     if (f.get('ingat')) { PEMOHON = { nama: p.nama, jawatan: p.jawatan, bahagian: p.bahagian, unit: p.unit, telefon: p.telefon, emel: p.emel }; simpanTulis('ms_pemohon', PEMOHON); }
     else { PEMOHON = null; simpanTulis('ms_pemohon', null); }
+    daftarNotifikasiApp(p.telefon);
     TROLI = {}; simpanTulis('ms_troli', TROLI);
     muatKatalog(true);
     bukaModal('<h3>Permohonan berjaya dihantar</h3>' +
@@ -486,9 +493,25 @@ async function sahkan(jenis, no) {
 }
 
 /* =========================================================
+   SAMBUNGAN APK (Android) – tiada kesan bila dibuka dalam pelayar biasa
+   ========================================================= */
+function daftarNotifikasiApp(tel) {
+  // APK semak status permohonan no. telefon ini di latar belakang & hantar notifikasi
+  try { if (window.KoNelayanApp && tel) window.KoNelayanApp.simpanTelefon(String(tel)); } catch (e) {}
+}
+// Butang "Back" telefon: tutup kotak dialog / kembali ke Kedai dahulu sebelum keluar app
+window.kembaliApp = function () {
+  if ($('lapis').classList.contains('buka')) { tutupModal(); return true; }
+  if ($('v-kedai').hidden) { pergi('kedai'); return true; }
+  return false;
+};
+
+/* =========================================================
    MULA
    ========================================================= */
 muatKatalog();
+if (PEMOHON && PEMOHON.telefon) daftarNotifikasiApp(PEMOHON.telefon);
+if (location.hash === '#status') pergi('status');
 document.addEventListener('visibilitychange', () => { if (!document.hidden) muatKatalog(true); });
 </script>
 </body>
